@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dead Keys</title>
+<meta name="claude:search" content="Dead Keys is a geography typing game. The player names countries, capitals and cities to match a prompt, but every letter used wears out on a big keyboard and breaks after three uses. The run ends when the keyboard can no longer spell an answer. Bright yellow with a world map and chunky white keys. Also known as: broken keyboard geography game, name a country word game, daily trivia.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;900&display=swap">
+<style>
+:root{color-scheme:light;--bg:#ffd52e;--land:#f7c200;--ink:#17130a;--red:#e5262b;--soft:#5e4d10;--key:#fffdf6;--side:#cdbf94}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.4 Rubik,system-ui,sans-serif;overflow:hidden;display:flex;flex-direction:column;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+h1,h2,p{margin:0}h1,h2{font-weight:900;line-height:1.05}button{font:inherit;color:inherit;border:0;cursor:pointer}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}[hidden]{display:none!important}
+.btn{background:var(--ink);color:#fff;font-weight:700;border-radius:12px;min-height:46px;padding:8px 22px}.btn.l{background:none;color:var(--ink);box-shadow:inset 0 0 0 2.5px var(--ink)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{display:flex;align-items:center;gap:18px;padding:8px 18px;min-height:56px;position:relative;z-index:2}
+header h1{font-size:24px;margin-right:auto}header span b{font-weight:900;font-size:22px}
+header button{background:none;min-height:44px;font-weight:700;padding:0 4px}
+#time{height:8px;background:rgba(23,19,10,.14);position:relative;z-index:2}#time i{display:block;height:100%;width:100%;background:var(--ink);transform-origin:left}#time.low i{background:var(--red)}
+@media(max-width:520px){header{gap:13px;padding:4px 12px;font-size:14px}header h1{font-size:19px}header span b{font-size:18px}}
+</style>
+<header><h1>Dead Keys</h1><span id="cnt" hidden>Places <b id="n">0</b></span><button id="mute">Sound on</button><button id="quit" hidden>Quit</button></header>
+<div id="time" hidden><i id="bar"></i></div>
+
+<style>
+main{flex:1;min-height:0;position:relative;display:grid;place-items:center;padding:8px 16px;text-align:center;overflow:hidden}
+#map{position:absolute;inset:0;width:100%;height:100%}#map path{fill:var(--land)}#pins{opacity:.8}
+#map circle{fill:var(--red);stroke:#fff;stroke-width:1.6}#map circle.new{animation:pop .5s}@keyframes pop{0%{r:26;opacity:.2}60%{r:4}}
+#mid{position:relative;width:100%;max-width:900px;max-height:100%;overflow-y:auto}
+#mid h2{font-size:clamp(28px,5.4vw,54px);text-wrap:balance}
+#mid h2 small{display:block;font-size:.42em;font-weight:700;margin-bottom:4px}
+#typed{font-weight:900;font-size:clamp(28px,6vw,56px);line-height:1.1;min-height:1.25em;margin-top:10px;overflow-wrap:anywhere;text-transform:uppercase;letter-spacing:.02em}
+#typed::after{content:"";display:inline-block;width:.09em;height:.85em;background:var(--red);vertical-align:-.06em;margin-left:.06em;animation:bl 1s steps(2) infinite}@keyframes bl{50%{opacity:0}}
+#typed.no{animation:sh .3s;color:var(--red)}@keyframes sh{25%{transform:translateX(-9px)}75%{transform:translateX(9px)}}
+#say{min-height:1.5em;font-weight:700;margin-top:6px;font-size:17px}#say.bad{color:#a80f14}
+.lead{font-size:18px;max-width:34em;margin:12px auto 0}.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+.list{margin:10px auto 0;max-width:44em;font-weight:500}.mini{font-size:14px;color:var(--soft);margin-top:10px;font-weight:500}
+@media(max-width:520px){.lead{font-size:16px}}
+</style>
+<main><svg id="map" viewBox="0 20 1000 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path id="land"/><g id="pins"></g></svg>
+<div id="mid"></div></main>
+
+<style>
+#kb{padding:12px 10px 16px;background:var(--ink);position:relative;z-index:2}#kb>div{display:flex;gap:7px;justify-content:center;max-width:820px;margin:0 auto 9px}#kb>div:last-child{margin-bottom:0}
+.k{flex:1 1 0;max-width:76px;height:clamp(46px,8.4vh,66px);border-radius:10px;background:var(--key);box-shadow:0 5px 0 var(--side);font-weight:900;font-size:clamp(18px,2.6vw,27px);position:relative;padding:0;overflow:visible;transition:transform .06s}
+.k:active,.k.dn{transform:translateY(4px);box-shadow:0 1px 0 var(--side)}
+.k svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.k svg path{fill:none;stroke:var(--ink);stroke-width:2.4;stroke-linejoin:round;opacity:0}
+.k.l2 .c1,.k.l1 .c1,.k.l1 .c2{opacity:.85}
+.k.l1{background:#ffb3ad;box-shadow:0 5px 0 #c96f69}
+.k.use{outline:4px solid var(--bg);outline-offset:1px}.k.use.l1{outline-color:var(--red)}
+.k.l0{background:#2b2517;box-shadow:inset 0 4px 0 #0c0a05;color:#6d6145;transform:none;cursor:not-allowed}.k.l0 svg{display:none}
+.k.no{animation:sh .25s}.k.back{animation:bk .7s}@keyframes bk{0%{transform:scale(.2) rotate(-30deg)}60%{transform:scale(1.25)}}
+.w{flex:1.6 1 0;max-width:130px;font-size:15px;font-weight:700;background:#4a4028;color:#fff;box-shadow:0 5px 0 #2f2817}.enter{background:var(--bg);color:var(--ink);box-shadow:0 5px 0 #b38f00;flex:3;max-width:300px;font-size:18px}
+.bit{position:fixed;width:18px;height:18px;background:var(--key);z-index:9;pointer-events:none;clip-path:polygon(0 0,100% 20%,70% 100%,10% 80%)}
+@media(max-width:520px){#kb{padding:9px 5px 12px}#kb>div{gap:4px;margin-bottom:8px}.k{border-radius:7px;height:48px}.w{font-size:13px}}
+</style>
+<section id="kb" aria-label="Keyboard"></section>
+
+<script src="places.js"></script><script src="game.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id), esc = s => String(s).replace(/[&<>"]/g, c => '&#' + c.charCodeAt(0) + ';'), still = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const store = { get(k, d) { try { return JSON.parse(localStorage.getItem('deadkeys.' + k)) ?? d } catch { return d } }, set(k, v) { try { localStorage.setItem('deadkeys.' + k, JSON.stringify(v)) } catch {} } };
+const Q = DK.setup(LANDS, STATES, CITIES), SECS = 30, rows = ['qwertyuiop', 'asdfghjkl', 'zxcvbnm'];
+$('land').setAttribute('d', LANDPATH);
+// ---------- keyboard
+const crack = '<svg viewBox="0 0 60 60" preserveAspectRatio="none"><path class="c1" d="M42 0 36 13 44 21 37 30"/><path class="c2" d="M0 40 13 36 20 45 31 39 38 50 34 60M20 45 15 60"/></svg>';
+const key = c => `<button class="k" data-k="${c}">${c.toUpperCase()}${crack}</button>`;
+$('kb').innerHTML = rows.map((r, i) => `<div>${[...r].map(key).join('')}${i === 2 ? '<button class="k w" data-k="del">Delete</button>' : ''}</div>`).join('') + '<div><button class="k w" data-k="pass" id="pass">Pass: 2</button><button class="k w" data-k=" ">Space</button><button class="k w enter" data-k="go">Enter</button></div>';
+const K = Object.fromEntries([...document.querySelectorAll('.k')].map(b => [b.dataset.k, b]));
+let run = null, phase = 'home', typed = '', end = 0, daily = false, demo = 0, lock = false, life = {};
+const paint = () => { const src = run ? run.life : life, use = new Set(DK.uniq(typed)); for (const c in src) for (const n of [0, 1, 2]) K[c].classList.toggle('l' + n, src[c] === n); for (const r of rows) for (const c of r) K[c].classList.toggle('use', use.has(c) && src[c] > 0); $('pass').textContent = 'Pass' + (run ? ': ' + run.skips : '') };
+const flick = (b, cls, ms = 300) => { b.classList.remove(cls); void b.offsetWidth; b.classList.add(cls); setTimeout(() => b.classList.remove(cls), ms) };
+function shatter(c) { if (still) return; const r = K[c].getBoundingClientRect(); for (let i = 0; i < 9; i++) { const d = document.createElement('i'); d.className = 'bit'; d.style.left = r.left + r.width * Math.random() - 9 + 'px'; d.style.top = r.top + r.height * Math.random() - 9 + 'px'; document.body.append(d); const x = (Math.random() - .5) * 190, y = -40 - Math.random() * 110; d.animate([{ transform: 'none' }, { transform: `translate(${x * .6}px,${y}px) rotate(200deg)`, easing: 'ease-in', offset: .4 }, { transform: `translate(${x}px,320px) rotate(560deg)`, opacity: .6 }], { duration: 900 + Math.random() * 300, easing: 'ease-out' }).onfinish = () => d.remove() } }
+// ---------- sound
+let AC, mute = store.get('mute', false); const snd = () => $('mute').textContent = mute ? 'Sound off' : 'Sound on'; snd(); $('mute').onclick = () => { mute = !mute; store.set('mute', mute); snd(); $('mute').blur() };
+function noise(ms, f, v = .2) { if (mute || phase === 'home') return; try { AC ??= new AudioContext(); const n = AC.sampleRate * ms / 1000 | 0, b = AC.createBuffer(1, n, AC.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n) ** 3; const s = AC.createBufferSource(), q = AC.createBiquadFilter(), g = AC.createGain(); s.buffer = b; q.type = 'bandpass'; q.frequency.value = f; g.gain.value = v; s.connect(q).connect(g).connect(AC.destination); s.start() } catch {} }
+function tone(f, t = .12, at = 0) { if (mute) return; try { AC ??= new AudioContext(); const o = AC.createOscillator(), g = AC.createGain(), n = AC.currentTime + at; o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(.14, n); g.gain.exponentialRampToValueAtTime(.001, n + t); o.connect(g).connect(AC.destination); o.start(n); o.stop(n + t) } catch {} }
+// ---------- screens
+const say = (t, bad) => { const s = $('say'); if (s) { s.textContent = t; s.className = bad ? 'bad' : '' } };
+const show = () => { if ($('typed')) $('typed').textContent = typed; paint() };
+function pins() { $('pins').innerHTML = (run ? run.named : []).map((p, i, a) => `<circle class="${i === a.length - 1 ? 'new' : ''}" cx="${((p.g[0] + 180) / 360 * 1000).toFixed(1)}" cy="${((90 - p.g[1]) / 180 * 500).toFixed(1)}" r="6.5"/>`).join('') }
+const chrome = on => { $('time').hidden = $('cnt').hidden = $('quit').hidden = !on };
+function home() {
+  phase = 'home'; run = null; typed = ''; life = Object.fromEntries([...rows.join('')].map(c => [c, 3])); chrome(false); pins(); const b = store.get('best', 0);
+  $('mid').innerHTML = `<h2>Name places. Lose letters.</h2><p class="lead">Type any place that fits. Every letter in it wears out, and after 3 uses that key is dead. Keep going until you can't spell anything.</p><p class="lead">Use a J, Q, X or Z to bring a dead key back.</p><div class="row"><button class="btn" id="play">Play</button><button class="btn l" id="day">Today's keyboard</button></div>${b ? `<p class="mini">Your best: ${b} places</p>` : ''}`;
+  $('play').onclick = () => start(false); $('day').onclick = () => start(true); paint(); clearTimeout(demo); if (!still) demo = setTimeout(playDemo, 900)
+}
+async function playDemo() { const me = demo, words = ['Chad', 'Mali', 'Panama', 'Canada', 'Peru', 'Iran', 'Cuba', 'Malta']; for (const w of words) { for (const c of w.toLowerCase()) { if (phase !== 'home' || demo !== me) return; flick(K[c], 'dn', 130); await new Promise(r => setTimeout(r, 170)) } for (const c of DK.uniq(w)) if (life[c] > 0 && --life[c] === 0) shatter(c); paint(); await new Promise(r => setTimeout(r, 750)); if (phase !== 'home' || demo !== me) return } life = Object.fromEntries(Object.keys(life).map(c => [c, 3])); paint(); demo = setTimeout(playDemo, 900) }
+function start(d) {
+  const t = new Date(); daily = d; clearTimeout(demo); run = new DK.Run(Q, d ? (t.getFullYear() * 10000 + (t.getMonth() + 1) * 100 + t.getDate()) * 31 : Math.random() * 2 ** 31 | 0); phase = 'play'; chrome(true); pins(); document.activeElement?.blur(); turn()
+}
+function turn(msg = '') {
+  if (!run.q) return over('Your keyboard cannot spell one more place.'); lock = false; typed = ''; end = performance.now() + SECS * 1000; $('n').textContent = run.named.length;
+  $('mid').innerHTML = `<h2><small>Name</small>${esc(run.q.t)}</h2><div id="typed" aria-live="polite"></div><p id="say"></p>`; say(msg); show()
+}
+function submit() {
+  if (phase !== 'play' || lock || !typed.trim()) return; const a = run.answer(typed);
+  if (!a.ok) { flick($('typed'), 'no'); tone(150, .2); say(a.why, true); return }
+  lock = true; typed = a.e.n; pins(); show(); typed = ''; paint(); $('typed').textContent = a.e.n; $('n').textContent = run.named.length; tone(520); tone(780, .18, .08);
+  a.killed.filter(c => c !== a.revived).forEach((c, i) => setTimeout(() => { shatter(c); noise(260, 900, .6) }, i * 110)); if (a.revived) { flick(K[a.revived], 'back', 700); tone(1040, .3, .2) }
+  const up = l => l.map(c => c.toUpperCase()).join(', ').replace(/, (?=[A-Z]$)/, ' and '), k = a.killed.filter(c => c !== a.revived); const m = [a.e.where && a.e.where !== 'US state' ? a.e.where + '.' : '', k.length ? up(k) + (k.length > 1 ? ' are dead.' : ' is dead.') : '', a.revived ? up([a.revived]) + ' is back, for one use.' : ''].filter(Boolean).join(' '); say(m);
+  const r = run; setTimeout(() => { if (run !== r || phase !== 'play') return; r.deal(); turn() }, k.length || a.revived ? 1500 : 850)
+}
+function pass(timeout) {
+  if (phase !== 'play' || lock) return; const idea = run.ideas(1)[0], m = (timeout ? 'Out of time. ' : '') + (idea ? 'You could have typed ' + idea + '.' : '');
+  if (run.skips < 1) { if (timeout) over('Out of time and out of passes.'); else { flick(K.pass, 'no'); say('No passes left.', true) } return }
+  run.skips--; tone(240, .2); run.deal(); turn(m)
+}
+function over(why) {
+  phase = 'over'; lock = true; typed = ''; const n = run.named.length, best = store.get('best', 0), rec = n > best; if (rec) store.set('best', n); chrome(false); paint(); tone(300, .3); tone(200, .5, .2);
+  const ideas = run.q ? run.ideas(3) : [], left = Object.values(run.life).filter(Boolean).length;
+  const grid = rows.map((r, i) => ' '.repeat(i) + [...r].map(c => ['⬛', '🟥', '🟨', '🟩'][run.life[c]]).join('')).join('\n');
+  const txt = `Dead Keys${daily ? ' ' + new Date().toLocaleDateString('en', { day: 'numeric', month: 'short' }) : ''}: ${n} places\n${grid}`;
+  $('mid').innerHTML = `<h2>${n} ${n === 1 ? 'place' : 'places'}${rec && best ? ', your best yet' : ''}</h2><p class="lead">${esc(why)}${ideas.length ? ` For ${esc(run.q.t)}, you could still have typed <b>${ideas.map(esc).join('</b> or <b>')}</b>.` : ''}</p><p class="list">${run.named.map(p => esc(p.full)).join(', ')}</p><p class="mini">${left} of 26 keys survived.</p><div class="row"><button class="btn" id="again">Play again</button><button class="btn l" id="copy">Copy my keyboard</button><button class="btn l" id="hm">Home</button></div>`;
+  $('again').onclick = () => start(false); $('hm').onclick = home; $('copy').onclick = () => navigator.clipboard.writeText(txt).then(() => $('copy').textContent = 'Copied', () => $('copy').textContent = "Couldn't copy")
+}
+function press(k) {
+  if (phase !== 'play' || lock) return;
+  if (k === 'go') { flick(K.go, 'dn', 100); return submit() } if (k === 'pass') return pass(false);
+  if (k === 'del') { typed = typed.slice(0, -1); flick(K.del, 'dn', 100); noise(30, 1500); return show() }
+  if (k !== ' ' && run.life[k] < 1) { flick(K[k], 'no'); noise(70, 200, .5); return say('Your ' + k.toUpperCase() + ' is dead.', true) }
+  if (typed.length > 34 || k === ' ' && !typed) return; typed += k; flick(K[k], 'dn', 100); noise(35, 2200); say(''); show()
+}
+$('kb').addEventListener('pointerdown', e => { const b = e.target.closest('.k'); if (b) { e.preventDefault(); press(b.dataset.k) } });
+$('kb').addEventListener('click', e => { if (e.detail === 0) { const b = e.target.closest('.k'); if (b) press(b.dataset.k) } });
+$('quit').onclick = home;
+addEventListener('keydown', e => { if (phase !== 'play' || e.ctrlKey || e.metaKey || e.altKey) return; const k = e.key.toLowerCase(); if (document.activeElement?.tagName === 'BUTTON' && (k === 'enter' || k === ' ')) { if (!typed) return; document.activeElement.blur() } if (k === 'enter') { e.preventDefault(); if (!e.repeat) submit() } else if (k === 'backspace') { e.preventDefault(); press('del') } else if (k === ' ' || k === '-') { e.preventDefault(); press(' ') } else { const c = DK.norm(k); if (k.length === 1 && c.length === 1) { e.preventDefault(); if (!e.repeat) press(c) } } });
+setInterval(() => { if (phase !== 'play' || lock) return; const s = (end - performance.now()) / 1000; $('bar').style.transform = `scaleX(${Math.max(0, s / SECS)})`; $('time').classList.toggle('low', s < 8); if (s <= 0) pass(true) }, 100);
+home();
+}
+</script>
+</body>
+</html>

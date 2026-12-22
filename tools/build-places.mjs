@@ -1,0 +1,16 @@
+import fs from 'fs';import {createRequire} from 'module';const r=createRequire(import.meta.url);
+const C=r('all-the-cities'),G=r('d3-geo'),TC=r('topojson-client'),W=r('world-atlas/land-110m.json');
+globalThis.window=globalThis;(0,eval)(fs.readFileSync('dry-land/data.js','utf8'));
+const WC=Object.fromEntries(r('world-countries').map(c=>[c.cca2,c]));
+const cont=d=>{const k=d.k;if(k==='AQ')return'';const s={TA:'Africa',AC:'Africa',EI:'Oceania',GX:'South America',IC:'Africa',MD_:'Africa',AZ_:'Europe',CY:'Europe',GS:''};if(k in s)return s[k];const c=WC[k];return c.region==='Americas'?(c.subregion==='South America'?'South America':'North America'):c.region};
+const land=PLACES.filter(d=>d.k!=='AQ').map(d=>({k:d.k,n:d.n,c:d.c,t:cont(d),un:d.un||['PS','VA','TW','XK'].includes(d.k)?1:0,i:d.b.length?0:1,ll:d.ll,md:d.md,p:d.p,g:d.g.map(v=>Math.round(v*10)/10)}));
+const st='Alabama,-87,33|Alaska,-150,64|Arizona,-112,34|Arkansas,-92,35|California,-119,37|Colorado,-105,39|Connecticut,-73,42|Delaware,-75,39|Florida,-82,28|Georgia,-83,33|Hawaii,-156,20|Idaho,-114,44|Illinois,-89,40|Indiana,-86,40|Iowa,-93,42|Kansas,-98,38|Kentucky,-85,37|Louisiana,-92,31|Maine,-69,45|Maryland,-77,39|Massachusetts,-72,42|Michigan,-85,44|Minnesota,-94,46|Mississippi,-90,33|Missouri,-92,38|Montana,-110,47|Nebraska,-100,41|Nevada,-117,39|New Hampshire,-71,44|New Jersey,-75,40|New Mexico,-106,34|New York,-75,43|North Carolina,-79,35|North Dakota,-100,47|Ohio,-83,40|Oklahoma,-97,35|Oregon,-120,44|Pennsylvania,-78,41|Rhode Island,-71,42|South Carolina,-81,34|South Dakota,-100,44|Tennessee,-86,36|Texas,-99,31|Utah,-111,39|Vermont,-73,44|Virginia,-79,37|Washington,-120,47|West Virginia,-81,39|Wisconsin,-90,44|Wyoming,-107,43'.split('|').map(s=>{const[a,b,c]=s.split(',');return[a,+b,+c]});
+const cit={};let n=0;for(const c of C){if(c.population<15000||/\d|\(/.test(c.name)||c.featureCode==='PPLX')continue;(cit[c.country]??=[]).push(c)}
+let out={};for(const k in cit){cit[k].sort((a,b)=>b.population-a.population);out[k]=cit[k].map(c=>{n++;return c.name.replace(/[|,]/g,' ')+','+Math.round(c.loc.coordinates[0])+','+Math.round(c.loc.coordinates[1])}).join('|')}
+const capLoc={};for(const d of land)if(d.c){const f=C.filter(c=>c.country===d.k&&c.name.normalize('NFD').replace(/[^a-z]/gi,'').toLowerCase()===d.c.normalize('NFD').replace(/[^a-z]/gi,'').toLowerCase()).sort((a,b)=>b.population-a.population)[0];if(f)d.cg=f.loc.coordinates.map(Math.round)}
+const p=G.geoPath(G.geoEquirectangular().scale(1000/(2*Math.PI)).translate([500,250]),null);
+const feats=TC.feature(W,W.objects.land);const path=p(feats).replace(/(\d+\.\d)\d+/g,'$1');
+fs.writeFileSync('/home/claude/dead-keys/places.js','window.LANDS='+JSON.stringify(land)+';\nwindow.STATES='+JSON.stringify(st)+';\nwindow.CITIES='+JSON.stringify(out)+';\nwindow.LANDPATH='+JSON.stringify(path)+';\n');
+console.log(n,fs.statSync('/home/claude/dead-keys/places.js').size,path.length,Object.entries(cit).map(([k,v])=>k+v.length).filter(s=>+s.slice(2)>150).join(' '));
+for(const t of['Africa','Asia','Europe','Oceania','North America','South America'])console.log(t,land.filter(d=>d.t===t).length);
+for(const q of['Munich','Rome','Seville','Kyiv','Kiev','Lyon','Marseille','Turin','Osaka','Mumbai','Bath','Cork','Nice'])console.log(q,C.filter(c=>c.name===q&&c.population>15000).map(c=>c.country+c.population).join())
